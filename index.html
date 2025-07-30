@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>台灣彩券號碼統計</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>台灣彩券歷史號碼出現次數統計</h1>
+
+        <div class="controls">
+            <label for="lottery-type">選擇彩券類型：</label>
+            <select id="lottery-type">
+                <option value="super_lotto">威力彩</option>
+                <option value="lotto649">大樂透</option>
+                <option value="daily_cash">今彩539</option>
+                <!-- 可以根據需要添加其他彩券類型 -->
+            </select>
+
+            <div class="query-type-selection">
+                <input type="radio" id="query-by-date-range" name="query-type" value="date-range" checked>
+                <label for="query-by-date-range">按日期區間查詢</label>
+
+                <input type="radio" id="query-by-year-range" name="query-type" value="year-range">
+                <label for="query-by-year-range">按年份區間查詢</label>
+
+                <input type="radio" id="query-all-history" name="query-type" value="all-history">
+                <label for="query-all-history">查詢所有歷史資料</label>
+            </div>
+
+            <div id="date-range-controls">
+                <label for="start-date">開始日期：</label>
+                <input type="date" id="start-date">
+
+                <label for="end-date">結束日期：</label>
+                <input type="date" id="end-date">
+            </div>
+
+            <div id="year-range-controls" style="display: none;">
+                <label for="start-year">開始年份：</label>
+                <input type="number" id="start-year" placeholder="例如: 2000">
+
+                <label for="end-year">結束年份：</label>
+                <input type="number" id="end-year" placeholder="例如: 2023">
+            </div>
+
+            <button id="fetch-data">查詢</button>
+        </div>
+
+        <div class="results">
+            <p id="message"></p>
+            <p id="total-records-info"></p>
+
+            <div id="normal-lottery-results" class="top-bottom-lists">
+                <div class="top-numbers">
+                    <h2>出現最多次數的前10個號碼</h2>
+                    <table id="top-numbers-table">
+                        <thead>
+                            <tr>
+                                <th>號碼</th>
+                                <th>出現次數</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- 最多次數號碼將在這裡動態生成 -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="bottom-numbers">
+                    <h2>出現最少次數的10個號碼</h2>
+                    <table id="bottom-numbers-table">
+                        <thead>
+                            <tr>
+                                <th>號碼</th>
+                                <th>出現次數</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- 最少次數號碼將在這裡動態生成 -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="super-lotto-results" class="super-lotto-grid" style="display: none;">
+                <div class="super-lotto-first-area-top">
+                    <h2>第一區：出現最多次數的前10個號碼</h2>
+                    <table id="super-lotto-first-area-top-table">
+                        <thead>
+                            <tr>
+                                <th>號碼</th>
+                                <th>出現次數</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- 威力彩第一區最多次數號碼將在這裡動態生成 -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="super-lotto-first-area-bottom">
+                    <h2>第一區：出現最少次數的10個號碼</h2>
+                    <table id="super-lotto-first-area-bottom-table">
+                        <thead>
+                            <tr>
+                                <th>號碼</th>
+                                <th>出現次數</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- 威力彩第一區最少次數號碼將在這裡動態生成 -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="super-lotto-second-area-top">
+                    <h2>第二區：出現最多次數的前10個號碼</h2>
+                    <table id="super-lotto-second-area-top-table">
+                        <thead>
+                            <tr>
+                                <th>號碼</th>
+                                <th>出現次數</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- 威力彩第二區最多次數號碼將在這裡動態生成 -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="super-lotto-second-area-bottom">
+                    <h2>第二區：出現最少次數的10個號碼</h2>
+                    <table id="super-lotto-second-area-bottom-table">
+                        <thead>
+                            <tr>
+                                <th>號碼</th>
+                                <th>出現次數</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- 威力彩第二區最少次數號碼將在這裡動態生成 -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="./script.js"></script>
+</body>
+</html>
