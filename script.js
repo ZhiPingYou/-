@@ -21,6 +21,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const superLottoSecondAreaTopTableBody = document.querySelector('#super-lotto-second-area-top-table tbody');
     const superLottoSecondAreaBottomTableBody = document.querySelector('#super-lotto-second-area-bottom-table tbody');
 
+    const queryInfoDiv = document.getElementById('query-info');
+    const queryDetailsP = document.getElementById('query-details');
+    const drawDatesP = document.getElementById('draw-dates');
+
     // 監聽查詢類型單選按鈕的變化
     queryTypeRadios.forEach(radio => {
         radio.addEventListener('change', (event) => {
@@ -40,20 +44,26 @@ document.addEventListener('DOMContentLoaded', () => {
     fetchDataButton.addEventListener('click', fetchData);
 
     async function fetchData() {
+        // --- 清空舊資料 ---
         messageParagraph.textContent = '';
         topNumbersTableBody.innerHTML = '';
         bottomNumbersTableBody.innerHTML = '';
-        totalRecordsInfo.textContent = ''; // 清空總筆數資訊
+        totalRecordsInfo.textContent = '';
         superLottoFirstAreaTopTableBody.innerHTML = '';
         superLottoFirstAreaBottomTableBody.innerHTML = '';
         superLottoSecondAreaTopTableBody.innerHTML = '';
         superLottoSecondAreaBottomTableBody.innerHTML = '';
-
         normalLotteryResults.style.display = 'none';
         superLottoResults.style.display = 'none';
+        queryInfoDiv.style.display = 'none';
+        queryDetailsP.textContent = '';
+        drawDatesP.textContent = '';
+
 
         const lotteryType = lotteryTypeSelect.value;
         const selectedQueryType = document.querySelector('input[name="query-type"]:checked').value;
+        const lotteryTypeText = lotteryTypeSelect.options[lotteryTypeSelect.selectedIndex].text;
+
 
         if (!lotteryType) {
             messageParagraph.textContent = '請選擇彩券類型。';
@@ -61,6 +71,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         let url = `http://127.0.0.1:5000/api/lottery_data?type=${lotteryType}`;
+        let queryDescription = `彩券類型: ${lotteryTypeText}`;
+
 
         if (selectedQueryType === 'date-range') {
             const startDate = startDateInput.value;
@@ -76,6 +88,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
             url += `&start_date=${startDate}&end_date=${endDate}`;
+            queryDescription += `, 日期區間: ${startDate} 至 ${endDate}`;
         } else if (selectedQueryType === 'year-range') {
             const startYear = startYearInput.value;
             const endYear = endYearInput.value;
@@ -90,8 +103,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
             url += `&start_year=${startYear}&end_year=${endYear}`;
+            queryDescription += `, 年份區間: ${startYear} 至 ${endYear}`;
         } else if (selectedQueryType === 'all-history') {
-            // 不添加任何日期或年份參數
+            queryDescription += ', 查詢所有歷史資料';
         }
 
         messageParagraph.textContent = '正在獲取資料...';
@@ -101,110 +115,61 @@ document.addEventListener('DOMContentLoaded', () => {
             const data = await response.json();
 
             if (response.ok) {
-                console.log('Received data from backend:', data);
-                console.log('Is data an array?', Array.isArray(data));
+                messageParagraph.textContent = ''; // 清除「正在獲取資料...」的訊息
 
-                if (lotteryType === 'super_lotto') {
-                    // 處理威力彩的特殊顯示
-                    normalLotteryResults.style.display = 'none';
-                    superLottoResults.style.display = 'grid';
-
-                    if (data.first_area && data.second_area) {
-                        messageParagraph.textContent = '';
-                        totalRecordsInfo.textContent = `總計 ${data.first_area.length + data.second_area.length} 組開獎號碼的統計資料。`; // 威力彩的總筆數可能需要重新定義
-
-                        // 渲染第一區最多次數
-                        const sortedFirstAreaDesc = [...data.first_area].sort((a, b) => b.count - a.count);
-                        for (let i = 0; i < Math.min(10, sortedFirstAreaDesc.length); i++) {
-                            const item = sortedFirstAreaDesc[i];
-                            const row = superLottoFirstAreaTopTableBody.insertRow();
-                            const numberCell = row.insertCell();
-                            const countCell = row.insertCell();
-                            numberCell.textContent = item.number;
-                            countCell.textContent = item.count;
-                        }
-
-                        // 渲染第一區最少次數
-                        const sortedFirstAreaAsc = [...data.first_area].sort((a, b) => a.count - b.count);
-                        for (let i = 0; i < Math.min(10, sortedFirstAreaAsc.length); i++) {
-                            const item = sortedFirstAreaAsc[i];
-                            const row = superLottoFirstAreaBottomTableBody.insertRow();
-                            const numberCell = row.insertCell();
-                            const countCell = row.insertCell();
-                            numberCell.textContent = item.number;
-                            countCell.textContent = item.count;
-                        }
-
-                        // 渲染第二區最多次數
-                        const sortedSecondAreaDesc = [...data.second_area].sort((a, b) => b.count - a.count);
-                        for (let i = 0; i < Math.min(10, sortedSecondAreaDesc.length); i++) {
-                            const item = sortedSecondAreaDesc[i];
-                            const row = superLottoSecondAreaTopTableBody.insertRow();
-                            const numberCell = row.insertCell();
-                            const countCell = row.insertCell();
-                            numberCell.textContent = item.number;
-                            countCell.textContent = item.count;
-                        }
-
-                        // 渲染第二區最少次數
-                        const sortedSecondAreaAsc = [...data.second_area].sort((a, b) => a.count - b.count);
-                        for (let i = 0; i < Math.min(10, sortedSecondAreaAsc.length); i++) {
-                            const item = sortedSecondAreaAsc[i];
-                            const row = superLottoSecondAreaBottomTableBody.insertRow();
-                            const numberCell = row.insertCell();
-                            const countCell = row.insertCell();
-                            numberCell.textContent = item.number;
-                            countCell.textContent = item.count;
-                        }
-
-                    } else {
-                        messageParagraph.textContent = '威力彩資料格式不正確。';
-                    }
-
-                } else if (Array.isArray(data)) {
-                    // 處理普通彩種的顯示
-                    normalLotteryResults.style.display = 'flex';
-                    superLottoResults.style.display = 'none';
-
-                    if (data.length === 0) {
-                        messageParagraph.textContent = '沒有找到符合條件的資料。';
-                    } else {
-                        messageParagraph.textContent = '';
-                        totalRecordsInfo.textContent = `總計 ${data.length} 組開獎號碼的統計資料。`; // 更新總筆數資訊
-
-                        // 排序並顯示出現最多次數的前10個號碼
-                        const sortedByCountDesc = [...data].sort((a, b) => b.count - a.count);
-                        for (let i = 0; i < Math.min(10, sortedByCountDesc.length); i++) {
-                            const item = sortedByCountDesc[i];
-                            const row = topNumbersTableBody.insertRow();
-                            const numberCell = row.insertCell();
-                            const countCell = row.insertCell();
-                            numberCell.textContent = item.number;
-                            countCell.textContent = item.count;
-                        }
-
-                        // 排序並顯示出現最少次數的前10個號碼
-                        const sortedByCountAsc = [...data].sort((a, b) => a.count - b.count);
-                        for (let i = 0; i < Math.min(10, sortedByCountAsc.length); i++) {
-                            const item = sortedByCountAsc[i];
-                            const row = bottomNumbersTableBody.insertRow();
-                            const numberCell = row.insertCell();
-                            const countCell = row.insertCell();
-                            numberCell.textContent = item.number;
-                            countCell.textContent = item.count;
-                        }
-                    }
-                } else if (data.message) {
+                if (data.message) {
                     messageParagraph.textContent = data.message;
-                } else {
-                    messageParagraph.textContent = `錯誤: 未知回應格式`;
+                    return;
                 }
+
+                // --- 顯示查詢資訊 ---
+                queryInfoDiv.style.display = 'block';
+                queryDetailsP.textContent = queryDescription;
+                if (data.first_draw_date && data.last_draw_date) {
+                    const firstDate = new Date(data.first_draw_date).toLocaleDateString();
+                    const lastDate = new Date(data.last_draw_date).toLocaleDateString();
+                    drawDatesP.textContent = `開獎日期區間: ${firstDate} ~ ${lastDate}`;
+                }
+                totalRecordsInfo.textContent = `共查詢到 ${data.total_draws_count} 組開獎號碼。`;
+
+
+                // --- 顯示統計結果 ---
+                if (lotteryType === 'super_lotto') {
+                    superLottoResults.style.display = 'grid';
+                    renderTable(superLottoFirstAreaTopTableBody, data.first_area, 'desc', 10);
+                    renderTable(superLottoFirstAreaBottomTableBody, data.first_area, 'asc', 10);
+                    renderTable(superLottoSecondAreaTopTableBody, data.second_area, 'desc', 10);
+                    renderTable(superLottoSecondAreaBottomTableBody, data.second_area, 'asc', 10);
+                } else {
+                    normalLotteryResults.style.display = 'flex';
+                    renderTable(topNumbersTableBody, data.sorted_counts, 'desc', 10);
+                    renderTable(bottomNumbersTableBody, data.sorted_counts, 'asc', 10);
+                }
+
             } else {
                 messageParagraph.textContent = `錯誤: ${data.error || '未知錯誤'}`;
             }
         } catch (error) {
             console.error('Error fetching data:', error);
             messageParagraph.textContent = '獲取資料失敗，請檢查後端服務是否運行。';
+        }
+    }
+
+    function renderTable(tbody, data, sortOrder, limit) {
+        tbody.innerHTML = ''; // 清空表格
+        if (!data) return;
+
+        const sortedData = [...data].sort((a, b) => {
+            return sortOrder === 'desc' ? b.count - a.count : a.count - b.count;
+        });
+
+        for (let i = 0; i < Math.min(limit, sortedData.length); i++) {
+            const item = sortedData[i];
+            const row = tbody.insertRow();
+            const numberCell = row.insertCell();
+            const countCell = row.insertCell();
+            numberCell.textContent = item.number;
+            countCell.textContent = item.count;
         }
     }
 });

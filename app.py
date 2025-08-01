@@ -161,6 +161,10 @@ def get_lottery_data():
     if not filtered_data:
         return jsonify({'message': '沒有找到符合條件的資料'}), 200
 
+    # 取得第一筆和最後一筆開獎日期
+    first_draw_date = filtered_data[0].get('開獎日期')
+    last_draw_date = filtered_data[-1].get('開獎日期')
+
     # 統計號碼出現次數
     if lottery_type == 'super_lotto':
         number_counts_first_area = {}
@@ -187,7 +191,10 @@ def get_lottery_data():
 
         return jsonify({
             'first_area': sorted_counts_first_area,
-            'second_area': sorted_counts_second_area
+            'second_area': sorted_counts_second_area,
+            'total_draws_count': len(filtered_data),
+            'first_draw_date': first_draw_date,
+            'last_draw_date': last_draw_date
         })
 
     else:
@@ -214,7 +221,12 @@ def get_lottery_data():
 
         print(f"Final sorted counts to be returned: {sorted_counts}") # 新增日誌
 
-        return jsonify(sorted_counts)
+        return jsonify({
+            'sorted_counts': sorted_counts,
+            'total_draws_count': len(filtered_data),
+            'first_draw_date': first_draw_date,
+            'last_draw_date': last_draw_date
+        })
 
 if __name__ == '__main__':
     app.run(debug=True, port=5000)
