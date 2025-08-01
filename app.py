@@ -161,9 +161,10 @@ def get_lottery_data():
     if not filtered_data:
         return jsonify({'message': '沒有找到符合條件的資料'}), 200
 
-    # 取得第一筆和最後一筆開獎日期
-    first_draw_date = filtered_data[0].get('開獎日期')
-    last_draw_date = filtered_data[-1].get('開獎日期')
+    # 找出最早和最晚的開獎日期
+    all_draw_dates = [datetime.datetime.strptime(record.get('開獎日期'), '%Y-%m-%dT%H:%M:%S').date() for record in filtered_data if record.get('開獎日期')]
+    first_draw_date = min(all_draw_dates).strftime('%Y-%m-%dT%H:%M:%S') if all_draw_dates else None
+    last_draw_date = max(all_draw_dates).strftime('%Y-%m-%dT%H:%M:%S') if all_draw_dates else None
 
     # 統計號碼出現次數
     if lottery_type == 'super_lotto':
